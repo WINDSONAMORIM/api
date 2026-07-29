@@ -1,0 +1,1 @@
+export const PATTERN_PEDIDO_SMARKETS = [/PEDIDOS?\s*SMARKETS[\s\S]*?(\b2\d{5}\b)/ig]; 

@@ -1,0 +1,1 @@
+export const PATTERN_COMPROVANTE = [/VALOR\s*COBRADO\s*(\d{1,3}(?:\.\d{3})*,\d{2})/i];
