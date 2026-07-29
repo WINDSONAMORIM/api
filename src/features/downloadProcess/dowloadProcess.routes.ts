@@ -31,7 +31,7 @@ export default async function downloadProcessRouter(app: FastifyInstance) {
         );
         return reply.send(result);
       } catch (error: any) {
-        console.error("Erro na rota downloadProcess-preview:", error);
+        // console.error("Erro na rota downloadProcess-preview:", error);
         return reply
           .status(500)
           .send({ error: "Erro ao preencher a planilha" });
@@ -64,8 +64,9 @@ export default async function downloadProcessRouter(app: FastifyInstance) {
 
         const token = authHeader.split(" ")[1];
 
-        console.log("Paramns downloadProcess:", request.body);
+        // console.log("Paramns downloadProcess:", request.body);
         const result = await controller.downloaderProcesses(request.body, token);
+        console.log("result rota download Process",result)
 
         return reply.
           header("Content-Type", "application/zip")

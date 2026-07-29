@@ -3,17 +3,23 @@ import swagger from "@fastify/swagger";
 import fastifyApiReference from "@scalar/fastify-api-reference";
 import dotenv from "dotenv";
 import cors from "@fastify/cors";
-
-import {
-  serializerCompiler,
-  validatorCompiler,
-  jsonSchemaTransform,
-} from "fastify-type-provider-zod";
-
+import {serializerCompiler,validatorCompiler,jsonSchemaTransform} from "fastify-type-provider-zod";
 import { errorHandler } from "./utils/erroHandler.js";
 
 dotenv.config();
-const app = Fastify();
+
+const app = Fastify({
+  bodyLimit: 50 * 1024 * 1024,
+});
+
+app.register(cors, {
+  origin: [
+    "http://localhost:3000",
+    "https://gestao-prestacao-front.vercel.app"
+  ],
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  credentials: true
+});
 
 app.setValidatorCompiler(validatorCompiler);
 app.setSerializerCompiler(serializerCompiler);
@@ -44,22 +50,16 @@ await app.register(fastifyApiReference, {
 });
 
 app.register(import("./clients/myFlux/myflux.routes.js"));
+app.register(import("./clients/sicap/sicap.routes.js"));
 app.register(import("./features/orcado/orcado.routes.js"));
 app.register(import("./features/tendencia/tendencia.routes.js"));
 app.register(import("./features/realizado/realizado.routes.js"));
 app.register(import("./features/analytics/analytics.routes.js"));
 app.register(import("./features/downloadProcess/dowloadProcess.routes.js"));
 app.register(import("./features/resumoFinanceiro/resumoFinanceiro.routes.js"));
+app.register(import("./features/validaProcesso/validaProcesso.router.js"));
 app.register(import("./shared/sse/sse.routes.js"))
 
-app.register(cors, {
-  origin: [
-    "http://localhost:3000",
-    "https://gestao-prestacao-front.vercel.app"
-  ],
-  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  credentials: true
-});
 
 await errorHandler(app);
 

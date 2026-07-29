@@ -1,8 +1,8 @@
 import z from "zod";
 
 export const myFluxLoginSchema = z.object({
-    username: z.email(),
-    password: z.string()
+    username: z.string().trim().min(1, {message: "Email é obrigatório"}).pipe(z.email({message: "Email inválido"})),
+    password: z.string().trim().min(1, {message: "Senha é obrigatória"}),
 })
 
 export const responsemyFluxLoginSchema = z.object({

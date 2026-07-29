@@ -11,6 +11,7 @@ export class DownloadProcessController {
 
   async downloaderProcesses(processos: Processo[], token:string){
     const result = await this.service.downloaderProcesses(processos,token)
+    console.log("Result downloaderProcesses controller", result);
     return result
   }
 }

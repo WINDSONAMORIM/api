@@ -18,24 +18,9 @@ export class OrcadoService {
   async getOrcadoMensal(params: ParamsMensal){
     const result = await this.repository.getOrcadoMensal(params);
      if(!result){
-      throw new AppError("Total mesnal não encontrado", 404)
+      throw new AppError("Total mensal não encontrado", 404)
     }
     return result;
   }
   
 }
-  // async getGrupo() {
-  //   const result = await this.repository.getGrupo();
-  //   if (!result) {
-  //     throw new AppError("Nenhum grupo encontrado", 404);
-  //   } 
-  //   return result;  
-  // }
-
-  // async getOrcadoByGrupo(grupo: string) {
-  //   const result = await this.repository.getOrcadoByGrupo(grupo);
-  //   if (!result) {
-  //     throw new AppError("Nenhum orçamento encontrado para o grupo especificado", 404);
-  //   }
-  //   return result;
-  // }

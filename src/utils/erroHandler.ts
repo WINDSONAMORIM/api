@@ -56,7 +56,7 @@ export async function errorHandler(app: FastifyInstance) {
       return reply.status(500).send(error("Erro ao serializar resposta"));
     }
 
-    console.error(err);
+    // console.error(err);
 
     return reply.status(500).send(error("Erro interno do servidor"));
   });

@@ -1,6 +1,7 @@
-import { MyFluxService } from "./myFlux.repository.js";
+
 import { ParammsLogin, ParamsGetTitle } from "./myFlux.schema.js";
-// import { MyfluxService } from "./myFlux.service.js";
+import { MyFluxService } from "./myFlux.service.js";
+
 
 
 export class MyfluxController {
@@ -13,7 +14,7 @@ export class MyfluxController {
 
   async getTitle(processo: ParamsGetTitle, token: string) {
     const result = await this.service.getTitle(processo, token);
-    console.log("Controller: " + result);
+    // console.log("Controller: " + result);
     return result;
   }
 
