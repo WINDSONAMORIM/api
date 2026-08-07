@@ -8,7 +8,7 @@ export const NFeSchema = z.object({
           ICMSTot: z.object({
             vNF: z.coerce.number(),
           }),
-          vNFTot: z.coerce.number(),
+          vNFTot: z.coerce.number().optional(),
         }),
         infAdic: z.object({
           infCpl: z.string().optional(),

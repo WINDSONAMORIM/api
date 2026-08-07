@@ -18,61 +18,66 @@ interface dowloaderProcessResponse {
 const validaProcessoService = new ValidaProcessoService();
 
 export class DownloadProcessService {
-  constructor() {}
+  constructor() { }
 
   async fillOutWorksheet(file: Buffer): Promise<Table> {
     const result = await xlxsParseJson<Processo>(file);
     return result;
   }
 
-  async downloaderProcesses(processosList: Processo[],token: string,): Promise<Buffer> {
+  async downloaderProcesses(processo: Processo, token: string,): Promise<string> {
     console.log("Service downloaderProcesses");
     const processos: string[] = [];
     const zipService = new ZipService();
     try {
-      for (const processo of processosList) {
-        try {
-          eventDowloader(processo.Id, "pendente");
-          const result = await controller.downloaderProcess(
-            Number(processo.Id),
-            token,
-          );
+      console.log("For: ", processo.Id)
+      try {
+        eventDowloader(processo.Id, "pendente");
+        const result = await controller.downloaderProcess(
+          Number(processo.Id),
+          token,
+        );
+        const title = await controller.getTitle(
+          { id: Number(processo.Id) },
+          token,
+        );
 
-          const title = await controller.getTitle(
-            { id: Number(processo.Id) },
-            token,
-          );
+        const valida = await validaProcessoService.validaProcesso(
+          result.processoZipPdf,
+        );
+        console.log("valida: ", valida.valorComp)
+        const padrao = await padronizaProcesso(
+          processo.Seq,
+          title.titulo,
+          result.processoZipPdf,
+          processo.Id,
+        );
+        eventDowloader(processo.Id, "baixando");
 
-          const valida = await validaProcessoService.validaProcesso(
-            result.processoZipPdf,
-          );
+        console.log("Dowload Processo padrao", padrao)
+        processos.push(padrao);
 
-          const padrao = await padronizaProcesso(
-            processo.Seq,
-            title.titulo,
-            result.processoZipPdf,
-            processo.Id,
-          );
-          eventDowloader(processo.Id, "baixando");
-          
-          console.log("Dowload Processo padrao",padrao)
-          processos.push(padrao);
-          
-          eventDowloader(processo.Id, "concluido");
-          eventDowloader(processo.Id, undefined, valida.validaPedido);
-        } catch (error) {
-          // console.error(
-          //   `Erro no processo ${processo.Id}:`,
-          //   error
-          // );
-
-          eventDowloader(processo.Id, "erro");
-          continue;
-        }
+        eventDowloader(processo.Id, "concluido");
+        eventDowloader(processo.Id, undefined, valida.validaPedido);
+      } catch (error) {
+        console.error(
+          `Erro no processo ${processo.Id}:`,
+          error
+        );
+        eventDowloader(processo.Id, "erro");
       }
-      const buffer = await zipService.zipProcesso(processos);
-      
-      return buffer;
+      const zipPath = await zipService.zipProcesso(processos);
+      console.log("Download Service:",zipPath)
+      console.log("Download Service length:",zipPath.length)
+
+      if (!zipPath || zipPath.length < 69) {
+        eventDowloader(processo.Id, "erro");
+        console.log("ZIP gerado está vazio.");
+      }
+      eventDowloader(processo.Id, "concluido");
+      // eventDowloader(processo.Id, undefined, valida.validaPedido);
+
+      return zipPath;
     } catch (error) {
       console.error("Erro ao baixar processos:", error);
       throw error;

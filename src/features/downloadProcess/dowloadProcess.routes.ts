@@ -3,7 +3,9 @@ import fastifyMultipart from "@fastify/multipart";
 import { ZodTypeProvider } from "fastify-type-provider-zod";
 import { DownloadProcessController } from "./dowloadProcess.controller.js";
 import { DownloadProcessService } from "./dowloadProcess.service.js";
-import { processosSchema } from "../../clients/myFlux/myFlux.schema.js";
+import { processosSchema, processSchema } from "../../clients/myFlux/myFlux.schema.js";
+import { createReadStream } from "fs";
+import fs from "fs/promises";
 
 const controller = new DownloadProcessController(new DownloadProcessService());
 
@@ -43,7 +45,7 @@ export default async function downloadProcessRouter(app: FastifyInstance) {
     "/downloadProcess",
     {
       schema: {
-        body: processosSchema,
+        body: processSchema,
         description: "Rota para fazer download dos processos",
         tags: ["downloadProcess"],
         security: [{
@@ -65,16 +67,25 @@ export default async function downloadProcessRouter(app: FastifyInstance) {
         const token = authHeader.split(" ")[1];
 
         // console.log("Paramns downloadProcess:", request.body);
-        const result = await controller.downloaderProcesses(request.body, token);
-        console.log("result rota download Process",result)
+        const zipPath = await controller.downloaderProcesses(request.body, token);
+        const stream = createReadStream(zipPath)
+        stream.on("close", async()=>{
+          try {
+            await fs.unlink(zipPath)
+            console.log("Zip temp removido")
+          } catch (error) {
+            console.log(error)
+          }
+        }) 
 
-        return reply.
-          header("Content-Type", "application/zip")
-          .header(
+        return reply
+        .header("Content-Type", "application/zip")
+        .header(
             "Content-Disposition",
             'attachment; filename="processos.zip"'
-          ).send(result);
-          
+          )
+          .send(stream);
+
       } catch (error: any) {
         console.error("Erro na rota downloadProcess:", error);
         return reply

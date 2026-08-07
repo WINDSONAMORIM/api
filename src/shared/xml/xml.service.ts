@@ -11,7 +11,7 @@ export class XmlService {
     const parser = new XMLParser({ ignoreAttributes: false });
     const xmlObj = parser.parse(conteudo);
     const nota = NFeSchema.parse(xmlObj);
-    // console.log("Objeto XML parseado:", nota);
+    console.dir(nota.nfeProc.NFe.infNFe.infAdic, { depth: null });
     return nota;
   }
 }
