@@ -13,16 +13,12 @@ export function eventDowloader(
         status,
       });
     }
-    if (validaPedido !== undefined) {
+
+    if (validaPedido !== undefined || validaValor !== undefined) {
       client.write("validation", {
         processoId,
         validaPedido,
-      });
-    }
-    if (validaValor !== undefined) {
-      client.write("validation", {
-        processoId,
-        validaPedido,
+        validaValor,
       });
     }
   }

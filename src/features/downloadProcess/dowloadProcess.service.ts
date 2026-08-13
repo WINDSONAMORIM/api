@@ -33,6 +33,7 @@ export class DownloadProcessService {
       console.log("For: ", processo.Id)
       try {
         eventDowloader(processo.Id, "pendente");
+        
         const result = await controller.downloaderProcess(
           Number(processo.Id),
           token,
@@ -42,23 +43,25 @@ export class DownloadProcessService {
           token,
         );
 
+        eventDowloader(processo.Id,"baixando");
+
         const valida = await validaProcessoService.validaProcesso(
           result.processoZipPdf,
         );
-        console.log("valida: ", valida.valorComp)
+        console.log("valida: ", valida)
+        eventDowloader(processo.Id, undefined, valida.validaPedido, valida.validaValor);
+
         const padrao = await padronizaProcesso(
           processo.Seq,
           title.titulo,
           result.processoZipPdf,
           processo.Id,
         );
-        eventDowloader(processo.Id, "baixando");
 
         console.log("Dowload Processo padrao", padrao)
         processos.push(padrao);
+        eventDowloader(processo.Id,"concluido",valida.validaPedido,valida.validaValor);
 
-        eventDowloader(processo.Id, "concluido");
-        eventDowloader(processo.Id, undefined, valida.validaPedido);
       } catch (error) {
         console.error(
           `Erro no processo ${processo.Id}:`,
@@ -75,7 +78,7 @@ export class DownloadProcessService {
         console.log("ZIP gerado está vazio.");
       }
       eventDowloader(processo.Id, "concluido");
-      // eventDowloader(processo.Id, undefined, valida.validaPedido);
+      // eventDowloader(processo.Id, undefined, valida.validaPedido, valida.validaValor);
 
       return zipPath;
     } catch (error) {

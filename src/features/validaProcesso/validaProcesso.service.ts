@@ -7,17 +7,18 @@ import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import { PATTERN_COMPROVANTE } from "../../shared/pdf/patterns/comprovante.patterns.js";
 import { PATTERN_SOLICITACAO } from "../../shared/pdf/patterns/solicitacao.patterns.js";
 import { PATTERN_PEDIDO_SMARKETS } from "../../shared/pdf/patterns/pedido.patterns.js";
-import fs from "fs/promises";
+import { verifiArchives } from "../../shared/directory/directory.js";
+import { PATTERN_COTACAO } from "../../shared/xml/patterns/cotacao.patterns.js";
 
 export interface ValidaProcessoSchema {
-  pedidosSolicitacao?: string[],
-  pedidosSmarkets?: string[],
-  valorComp?: string[],
-  pedidosXML?: string[],
-  contratoXML?: string,
-  valorXML?: number,
-  validaPedido?: boolean,
-
+  pedidosSolicitacao?: string[];
+  pedidosSmarkets?: string[];
+  valorComp?: number;
+  pedidosXML?: string[];
+  contratoXML?: string;
+  valorXML?: number;
+  validaPedido?: boolean;
+  validaValor?: boolean;
 }
 
 export class ValidaProcessoService {
@@ -26,14 +27,69 @@ export class ValidaProcessoService {
     console.log("---------------------------------------");
     const zipService = new ZipService();
     const outputDir = await zipService.extractZip({ processoZipPdf });
-    console.log("Diretório:", outputDir);
+    const temXml = await verifiArchives(outputDir);
 
-    const arquivos = await fs.readdir(outputDir);
-    console.log("Arquivos:", arquivos);
-
-    const temXml = arquivos.some((arquivo) => arquivo.toLowerCase().endsWith(".xml"));
-    console.log("Tem XML?", temXml);
     if (temXml) {
+      const validaPdf = await this.validaProcessoPDF(outputDir);
+      const validaXml = await this.validaProcessoXML(outputDir);
+
+      function normalizarPedidos(arr: string[]) {
+        return [...new Set(arr)].sort();
+      }
+
+      function compararPedidos(...arrays: string[][]) {
+        const base = JSON.stringify(normalizarPedidos(arrays[0]));
+
+        return arrays.every(
+          (arr) => JSON.stringify(normalizarPedidos(arr)) === base,
+        );
+      }
+
+      const validaPedido = compararPedidos(
+        validaPdf.pedidosSolicitacao ?? [],
+        validaXml.pedidosXML ?? [],
+        validaPdf.pedidosSmarkets ?? [],
+      );
+      const validaValor = validaPdf.valorComp === validaXml.valorXML;
+
+      if (validaValor) {
+        console.log("Valor XML e PDF são iguais:", validaXml.valorXML);
+      }
+
+      console.log(
+        "Pedido iguais em Solicitação, XML e Smarkets: ",
+        validaPedido,
+      );
+
+      const processo: ValidaProcessoSchema = {
+        pedidosSolicitacao: validaPdf.pedidosSolicitacao,
+        pedidosSmarkets: validaPdf.pedidosSmarkets,
+        valorComp: validaPdf.valorComp,
+        pedidosXML: validaXml.pedidosXML,
+        contratoXML: validaXml.contratoXML,
+        valorXML: validaXml.valorXML,
+        validaPedido: validaPedido,
+        validaValor: validaValor,
+      };
+
+      return processo;
+    }
+    return {
+      pedidosSolicitacao: ["pedidosSolicitacao"],
+      pedidosSmarkets: ["pedidosUnicos"],
+      valorComp: 0,
+      validaValor: false,
+    };
+  }
+
+  async validaProcessoPDF(outputDir: string): Promise<ValidaProcessoSchema> {
+    const pdf: ValidaProcessoSchema = {
+      pedidosSolicitacao: ["pedidosSolicitacao"],
+      pedidosSmarkets: ["pedidosUnicos"],
+      valorComp: 0,
+    };
+
+    try {
       const pdfService = new PdfService();
       const pdfBytes = await pdfService.OCRPdf(outputDir);
       const pdfObj = await pdfjsLib.getDocument({
@@ -60,11 +116,37 @@ export class ValidaProcessoService {
               ?.split("/")
               .map((p) => p.trim());
             pedidos.map((p) => pedidosSolicitacao.push(p));
-            console.log("Valor pedido solicitacao match", pedidosSolicitacao);
+            console.log(
+              "Numero do pedido na solicitacao match",
+              pedidosSolicitacao,
+            );
             break;
           }
         }
       }
+      console.log("Verificando padrão Cotacao");
+      const cotacoes: string[] = [];
+      for (let pageNum = 1; pageNum <= pdfObj.numPages; pageNum++) {
+        const page = await pdfObj.getPage(pageNum);
+        const contentPages = await page.getTextContent();
+        const texto = contentPages.items
+          .map((item: any) => item.str)
+          .join(" ")
+          .replace(/\s+/g, " ");
+          for (const pattern of PATTERN_COTACAO) {
+            const cotacaoMatch = texto.match(pattern);
+            if (cotacaoMatch) {
+              if(!cotacoes.some(c => c === cotacaoMatch[1])) {
+                console.log("Cotação match:", cotacaoMatch[1]);
+                cotacoes.push(cotacaoMatch[1]);
+              }
+              break;
+            }
+          }
+        }
+
+
+
       console.log("---------------------------------------");
       console.log("Verificando padrão Pedido Smarkets");
       const pedidosSmarkets = [];
@@ -99,101 +181,73 @@ export class ValidaProcessoService {
         .join(" ")
         .replace(/\s+/g, " ");
 
-      console.log("Comp", textoComp)
-
       for (const pattern of PATTERN_COMPROVANTE) {
         const valorPagoMatch = textoComp.match(pattern);
-        console.log("Match: ", valorPagoMatch)
         if (valorPagoMatch) {
           console.log("Valor pago match", valorPagoMatch[1]);
+          pdf.valorComp = parseFloat(valorPagoMatch[1].replace(".", "").replace(",", "."));
         }
       }
-      console.log("---------------------------------------");
-      console.log("Verificação em XML");
-      console.log("---------------------------------------");
-      try {
-        const xmlService = new XmlService();
-        const xmlObj = await xmlService.parseXml(outputDir);
-        console.dir(xmlObj.nfeProc.NFe.infNFe.infAdic, { depth: null });
-        const adic = xmlObj.nfeProc.NFe.infNFe.infAdic?.infCpl;
-        console.log("Adic: ", adic)
-        console.log("Verificando padrão Pedido");
-        const pedidosXML: string[] = [];
-
-        for (const pattern of PATTERN_PEDIDO) {
-          const pedidoMatch = adic?.match(pattern);
-
-          if (pedidoMatch) {
-            const pedidos = pedidoMatch?.[1]
-              .split(/[\/\s]+/)
-              .map((p) => p.trim())
-              .filter(Boolean);
-            pedidosXML.push(...pedidos);
-            console.log(
-              "Pedidos match XML:",
-              pedidosXML.map((p) => p),
-            );
-          }
-        }
-        console.log("---------------------------------------");
-        console.log("Verificando padrão Contrato");
-        for (const pattern of PATTERN_CONTRATO) {
-          const contratoMatch = adic?.match(pattern);
-          if (contratoMatch) {
-            console.log("Contrato match:", contratoMatch[0]);
-          }
-        }
-        console.log("---------------------------------------");
-        console.log("Verificando valor XML");
-        const total = xmlObj.nfeProc.NFe.infNFe.total.vNFTot ?? xmlObj.nfeProc.NFe.infNFe.total.ICMSTot.vNF;
-        console.log("Valor total:", total);
-        console.log("---------------------------------------");
-        console.log("Validando Pedidos");
-
-        function normalizarPedidos(arr: string[]) {
-          return [...new Set(arr)].sort();
-        }
-
-        function compararPedidos(...arrays: string[][]) {
-          const base = JSON.stringify(normalizarPedidos(arrays[0]));
-
-          return arrays.every(
-            (arr) => JSON.stringify(normalizarPedidos(arr)) === base,
-          );
-        }
-
-        const validaPedido = compararPedidos(
-          pedidosSolicitacao,
-          pedidosXML,
-          pedidosSmarkets,
-        );
-
-        console.log("Pedido iguais em Solicitação, XML e Smarkets: ", validaPedido);
-      } catch (e) {
-        console.error(e);
-      }
-      const processo: ValidaProcessoSchema = {
+      return {
         pedidosSolicitacao: pedidosSolicitacao,
         pedidosSmarkets: pedidosUnicos,
-        // valorComp: valorPagoMatch[1],
-        // pedidosXML: pedidosXML,
-        // contratoXML: contratoMatch,
-        // valorXML: total,
-        // validaPedido: validaPedido,
+        valorComp: pdf.valorComp,
       };
-
-      return processo;
+    } catch (e) {
+      console.error("Erro ao validar Pdf:", e);
+      throw e;
     }
-    const processo: ValidaProcessoSchema = {
-      pedidosSolicitacao: ["pedidosSolicitacao"],
-      pedidosSmarkets: ["pedidosUnicos"],
-      valorComp: ["0"],
-      // pedidosXML: pedidosXML,
-      // contratoXML: contratoMatch,
-      // valorXML: total,
-      // validaPedido: validaPedido,
+  }
+
+  async validaProcessoXML(outputDir: string): Promise<ValidaProcessoSchema> {
+    const xml: ValidaProcessoSchema = {
+      pedidosXML: [],
+      contratoXML: "",
+      valorXML: 0,
     };
-    
-    return processo;
+    console.log("Verificação em XML");
+    try {
+      const xmlService = new XmlService();
+      const xmlObj = await xmlService.parseXml(outputDir);
+      const adic = xmlObj.nfeProc.NFe.infNFe.infAdic?.infCpl;
+
+      for (const pattern of PATTERN_PEDIDO) {
+        const pedidoMatch = adic?.match(pattern);
+
+        if (pedidoMatch) {
+          const pedidos = pedidoMatch?.[1]
+            .split(/[\/\s]+/)
+            .map((p) => p.trim())
+            .filter(Boolean);
+          xml.pedidosXML?.push(...pedidos);
+          console.log(
+            "Pedidos match XML:",
+            xml.pedidosXML?.map((p) => p),
+          );
+        }
+      }
+      console.log("Verificando padrão Contrato");
+      for (const pattern of PATTERN_CONTRATO) {
+        const contratoMatch = adic?.match(pattern);
+        if (contratoMatch) {
+          console.log("Contrato match:", contratoMatch[0]);
+          xml.contratoXML = contratoMatch[0];
+        }
+      }
+      console.log("---------------------------------------");
+      console.log("Verificando valor XML");
+      xml.valorXML =
+        xmlObj.nfeProc.NFe.infNFe.total.vNFTot ??
+        xmlObj.nfeProc.NFe.infNFe.total.ICMSTot.vNF;
+      console.log("Valor total:", xml.valorXML);
+      return {
+        pedidosXML: xml.pedidosXML,
+        contratoXML: xml.contratoXML,
+        valorXML: xml.valorXML,
+      };
+    } catch (e) {
+      console.error("Erro ao validar XML:", e);
+      throw e;
+    }
   }
 }

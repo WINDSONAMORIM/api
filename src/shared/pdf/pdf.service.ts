@@ -28,7 +28,6 @@ export class PdfService {
       throw new Error("Arquivo PDF não encontrado no diretório de saída.");
     }
     const pdfPath = path.join(outputDir,pdfFiles)
-    // console.log("Arquivos PDF encontrados:", pdfFiles);
     return await fs.readFile(pdfPath);
   }
 }
