@@ -14,10 +14,11 @@ export const xlxsParseJson = async <T> (
   const jsonData = xlsx.utils.sheet_to_json<string[]>(worksheet, {
     header: 1,
     raw: false,
+    defval:"",
   });
 
   const headers = jsonData[0].map((h) => h.trim());
-  const dataRows = jsonData.slice(1);
+  const dataRows = jsonData.slice(1).filter((row)=>row.some((cell)=> String(cell ?? "").trim() !== ""));
 
   const data = dataRows.map((row) =>
     headers.reduce((acc, header, index) => {

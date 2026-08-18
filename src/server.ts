@@ -58,6 +58,7 @@ app.register(import("./features/analytics/analytics.routes.js"));
 app.register(import("./features/downloadProcess/dowloadProcess.routes.js"));
 app.register(import("./features/resumoFinanceiro/resumoFinanceiro.routes.js"));
 app.register(import("./features/validaProcesso/validaProcesso.router.js"));
+app.register(import("./features/importData/importData.routes.js"))
 app.register(import("./shared/sse/sse.routes.js"))
 
 

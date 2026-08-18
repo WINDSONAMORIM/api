@@ -15,7 +15,7 @@ model dim_tempo {
   nome_mes_abrev String           @db.VarChar(5)
   ano_mes        String           @db.VarChar(7)
   fato_orcado    fato_orcado[] @ignore
-  fato_realizado fato_realizado[] @ignore
+  fato_realizado fato_realizado[]
 }
 
 /// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
@@ -34,17 +34,16 @@ model fato_orcado {
 
 /// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
 model fato_realizado {
-  cnpj       String?
-  id_rubrica String?
-  valor      Float?
-  PAGAMENTO  DateTime?  @db.Timestamp(6)
-  ano        Int?
-  mes        Int?
-  id_data    Int?
-  dim_tempo  dim_tempo? @relation(fields: [id_data], references: [id_data], onDelete: NoAction, onUpdate: NoAction, map: "fk_realizado_data")
-  rubrica    rubrica?   @relation(fields: [id_rubrica], references: [id_rubrica], onDelete: NoAction, onUpdate: NoAction, map: "fk_realizado_rubrica")
-
-  @@ignore
+  cnpj           String?
+  id_rubrica     String?
+  valor          Float?
+  data_pagamento DateTime?  @db.Timestamp(6)
+  ano            Int?
+  mes            Int?
+  id_data        Int?
+  id             BigInt     @id(map: "pk_fato_realizado") @default(autoincrement())
+  dim_tempo      dim_tempo? @relation(fields: [id_data], references: [id_data], onDelete: NoAction, onUpdate: NoAction, map: "fk_realizado_data")
+  rubrica        rubrica?   @relation(fields: [id_rubrica], references: [id_rubrica], onDelete: NoAction, onUpdate: NoAction, map: "fk_realizado_rubrica")
 }
 
 model grupo {
@@ -58,7 +57,7 @@ model rubrica {
   descricao      String?
   id_subgrupo    String?
   fato_orcado    fato_orcado[] @ignore
-  fato_realizado fato_realizado[] @ignore
+  fato_realizado fato_realizado[]
   subgrupo       subgrupo?        @relation(fields: [id_subgrupo], references: [id_subgrupo], onDelete: NoAction, onUpdate: NoAction, map: "fk_rubrica_subgrupo")
 }
 
