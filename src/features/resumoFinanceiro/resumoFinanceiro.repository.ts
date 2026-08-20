@@ -4,6 +4,7 @@ import { resumoAnualPorSubgrupo } from "./queries/getResumoAnualPorSubGrupo.js";
 import { resumoMensalPorGrupo } from "./queries/getResumoMensalPorGrupo.js";
 import { resumoMensalPorSubgrupo } from "./queries/getResumoMensalPorSubGrupo.js";
 import { resumoAnualPorRubrica } from "./queries/getResumoAnualPorRubrica.js";
+import { resumoMensalPorRubrica } from "./queries/getResumoMensalPorRubrica.js";
 
 export class FinanceiroRepository {
   async getResumoAnualPorGrupo(params: ParamsAnual) {    
@@ -27,7 +28,7 @@ export class FinanceiroRepository {
   }
 
    async getResumoMensalPorRubrica(params: ParamsMensalSubGrupo){
-    return resumoAnualPorRubrica(params)
+    return resumoMensalPorRubrica(params)
   }
 }
   

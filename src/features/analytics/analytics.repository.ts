@@ -1,10 +1,15 @@
 import { pool } from "../../lib/db.js";
-import { ParamsAnual } from "../../schemas/paramsShema.js";
+import { ParamsAnual, ParamsMensal } from "../../schemas/paramsShema.js";
 import { topAnualExcedeOrcado } from "./queries/getTopAnualExcedeOrcado.js";
+import { topMensalExcedeOrcado } from "./queries/getTopMensalExcedeOrcado.js";
 
 export class AnalyticsRepository {
     async getTopAnualExcedeOrcado(params: ParamsAnual) {
         return topAnualExcedeOrcado(params)
+    }
+
+    async getTopMensalExcedeOrcado(params: ParamsMensal){
+        return topMensalExcedeOrcado(params)
     }
 
     async getVariacaoOrcadoRealizado() {

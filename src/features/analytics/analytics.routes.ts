@@ -4,17 +4,29 @@ import { ZodTypeProvider } from "fastify-type-provider-zod";
 import { success } from "../../utils/apiResponse.js";
 
 import { analyticsController } from "./analytics.container.js";
-import { analyticsRouteSchema } from "./analytics.schema.js";
+import { analyticsRouteSchemaExcedeOrcadoAnual, analyticsRouteSchemaExcedeOrcadoMensal } from "./analytics.schema.js";
 
 export default async function analyticsRouter(app: FastifyInstance) {
     app.withTypeProvider<ZodTypeProvider>().get(
         "/financeiro/top-anual-excede-orcado/:ano",
-        analyticsRouteSchema,
+        analyticsRouteSchemaExcedeOrcadoAnual,
         async (request, reply) => {
             const result = await analyticsController.getTopAnualExcedeOrcado(request.params);
             return reply.send(success(result));
         },
     );
+
+    app.withTypeProvider<ZodTypeProvider>()
+      .get(
+        "/financeiro/top-mensal-excede-orcado/:ano/:mes",
+        analyticsRouteSchemaExcedeOrcadoMensal,
+        async (request, reply) => {
+          const result = await analyticsController.getTopMensalExcedeOrcado(
+            request.params,
+          );
+          return reply.send(success(result));
+        },
+      );
 }
 
 //   app.withTypeProvider<ZodTypeProvider>().get(
