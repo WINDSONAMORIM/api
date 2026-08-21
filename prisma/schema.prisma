@@ -14,7 +14,7 @@ model dim_tempo {
   nome_mes       String           @db.VarChar(20)
   nome_mes_abrev String           @db.VarChar(5)
   ano_mes        String           @db.VarChar(7)
-  fato_orcado    fato_orcado[] @ignore
+  fato_orcado    fato_orcado[]
   fato_realizado fato_realizado[]
 }
 
@@ -26,6 +26,7 @@ model fato_orcado {
   id_rubrica_original String?
   id_data             Int?
   ano                 Int?
+  id                  BigInt     @id(map: "pk_fato_orcado") @default(autoincrement())
   dim_tempo           dim_tempo? @relation(fields: [id_data], references: [id_data], onDelete: NoAction, onUpdate: NoAction, map: "fk_orcado_data")
   rubrica             rubrica?   @relation(fields: [id_rubrica], references: [id_rubrica], onDelete: NoAction, onUpdate: NoAction, map: "fk_orcado_rubrica")
 
@@ -56,7 +57,7 @@ model rubrica {
   id_rubrica     String           @id(map: "pk_rubrica")
   descricao      String?
   id_subgrupo    String?
-  fato_orcado    fato_orcado[] @ignore
+  fato_orcado    fato_orcado[]
   fato_realizado fato_realizado[]
   subgrupo       subgrupo?        @relation(fields: [id_subgrupo], references: [id_subgrupo], onDelete: NoAction, onUpdate: NoAction, map: "fk_rubrica_subgrupo")
 }
