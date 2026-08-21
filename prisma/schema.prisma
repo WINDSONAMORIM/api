@@ -29,8 +29,6 @@ model fato_orcado {
   id                  BigInt     @id(map: "pk_fato_orcado") @default(autoincrement())
   dim_tempo           dim_tempo? @relation(fields: [id_data], references: [id_data], onDelete: NoAction, onUpdate: NoAction, map: "fk_orcado_data")
   rubrica             rubrica?   @relation(fields: [id_rubrica], references: [id_rubrica], onDelete: NoAction, onUpdate: NoAction, map: "fk_orcado_rubrica")
-
-  @@ignore
 }
 
 /// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
