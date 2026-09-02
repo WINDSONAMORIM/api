@@ -38,6 +38,7 @@ GROUP BY sg.id_grupo
 )
 SELECT
 r.id_grupo,
+g.descricao,
 COALESCE(o.total_orcado, 0) AS orcado,
 r.total_realizado AS realizado,
 (r.total_realizado - COALESCE(o.total_orcado, 0)) AS diferenca,
@@ -50,10 +51,12 @@ ELSE ROUND(((r.total_realizado / o.total_orcado) * 100)::numeric, 2)::float
 END AS perc
 FROM realizado r
 LEFT JOIN orcado o ON o.id_grupo = r.id_grupo
+JOIN grupo g on g.id_grupo = r.id_grupo
 ORDER BY diferenca desc
 limit 5;`;
   return response.map((item) => ({
     id_grupo: item.id_grupo,
+    descricao: item.descricao,
     orcado: item.orcado,
     realizado: item.realizado,
     diferenca: item.diferenca,

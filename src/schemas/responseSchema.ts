@@ -12,9 +12,9 @@ export const responsePorGrupoSchema = z.object({
 });
 
 export const responsePorSubGrupoSchema = z.object({
+  id_grupo: z.string(),
   id_subgrupo: z.string(),
   descricao: z.string(),
-  id_grupo: z.string(),
   orcado: z.coerce.number(),
   realizado: z.coerce.number(),
 });
@@ -22,8 +22,8 @@ export const responsePorSubGrupoSchema = z.object({
 export const responsePorRubricaSchema = z.object({
   id_rubrica: z.string(),
   id_subgrupo: z.string(),
-  descricao: z.string(),
   id_grupo: z.string(),
+  descricao: z.string(),
   orcado: z.coerce.number(),
   realizado: z.coerce.number(),
 });
@@ -36,11 +36,14 @@ export const responseTendenciaMensalSchema = z.object({
 
 export const responseTopExcedeOrcadoScheme = z.object({
   id_grupo: z.string(),
+  id_subgrupo: z.string().optional(),
+  id_rubrica: z.string().optional(),
+  descricao: z.string(),
   orcado: z.number(),
   realizado: z.number(),
   diferenca: z.number(),
   perc: z.coerce.number(),
-})
+});
 
 export const apiResposneTotalSchema = z.object({
   statusCode: z.number(),

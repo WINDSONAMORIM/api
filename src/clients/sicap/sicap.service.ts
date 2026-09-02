@@ -41,4 +41,31 @@ export class SicapService {
       throw error;
     }
   }
+
+  async documentosFinanceiros(token: string): Promise<any> {
+    try {
+      const response = await fetch(`${this.baseUrl}/v1/DocumentoFinanceiro`, {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new AppError("Erro ao buscar documentos financeiros", 404);
+      }
+
+      const data = await response.json();
+      const result = data.filter((item: any) => item.DataPagamento >= "2026-01-01");
+      const unidadeAgregada = result.map((item) => item.UnidadesAgregadas);
+      console.log(
+        unidadeAgregada.forEach((item) => {
+          console.log(item.map((unidade) => unidade.TipoDespesa));
+        })
+      );
+      return result;
+    } catch (error) {
+      throw error;
+    }
+  }
 }

@@ -7,5 +7,10 @@ export class SicapController{
     async login(params: ParammsLogin) {
         const result = await this.service.login(params);
         return result;
-      }
+    }
+
+    async documentosFinanceiros(token: string) {
+        const result = await this.service.documentosFinanceiros(token);
+        return result;
+    }
 }

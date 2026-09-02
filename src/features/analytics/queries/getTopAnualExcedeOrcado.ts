@@ -2,7 +2,8 @@ import { prisma } from "../../../lib/prisma.js";
 import { ParamsAnual } from "../../../schemas/paramsShema.js";
 import { ResponseTopExcedeOrcado } from "../../../schemas/responseSchema.js";
 
-export const topAnualExcedeOrcado = async (params: ParamsAnual): Promise<ResponseTopExcedeOrcado[]> => {
+export const topAnualExcedeOrcado = async (params: ParamsAnual): 
+Promise<ResponseTopExcedeOrcado[]> => {
   console.log(params)
   const response = await prisma.$queryRaw<ResponseTopExcedeOrcado[]>`
     WITH ultimo_mes AS (
@@ -47,6 +48,7 @@ realizado AS (
 )
 SELECT 
     r.id_grupo,
+    g.descricao,
     COALESCE(o.total_orcado, 0) AS orcado,
     r.total_realizado AS realizado,
     (
@@ -67,12 +69,13 @@ SELECT
         )::float
     END AS perc
 FROM realizado r
-LEFT JOIN orcado o 
-    ON o.id_grupo = r.id_grupo
+LEFT JOIN orcado o ON o.id_grupo = r.id_grupo
+JOIN grupo g on g.id_grupo = r.id_grupo
 ORDER BY diferenca DESC
 LIMIT 5`;
   return response.map((item) => ({
     id_grupo: item.id_grupo,
+    descricao: item.descricao,
     orcado: item.orcado,
     realizado: item.realizado,
     diferenca: item.diferenca,

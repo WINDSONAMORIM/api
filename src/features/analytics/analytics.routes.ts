@@ -4,7 +4,8 @@ import { ZodTypeProvider } from "fastify-type-provider-zod";
 import { success } from "../../utils/apiResponse.js";
 
 import { analyticsController } from "./analytics.container.js";
-import { analyticsRouteSchemaExcedeOrcadoAnual, analyticsRouteSchemaExcedeOrcadoMensal } from "./analytics.schema.js";
+import { analyticsRouteSchemaExcedeOrcadoAnual, analyticsRouteSchemaExcedeOrcadoAnualGrupo, analyticsRouteSchemaExcedeOrcadoAnualSubGrupo, analyticsRouteSchemaExcedeOrcadoMensal, analyticsRouteSchemaExcedeOrcadoMensalGrupo, analyticsRouteSchemaExcedeOrcadoMensalSubGrupo } from "./analytics.schema.js";
+import { request } from "node:http";
 
 export default async function analyticsRouter(app: FastifyInstance) {
     app.withTypeProvider<ZodTypeProvider>().get(
@@ -27,6 +28,62 @@ export default async function analyticsRouter(app: FastifyInstance) {
           return reply.send(success(result));
         },
       );
+
+      app
+        .withTypeProvider<ZodTypeProvider>()
+        .get(
+          "/financeiro/top-anual-subgrupo-excede-orcado/:ano/:id_grupo",
+          analyticsRouteSchemaExcedeOrcadoAnualGrupo,
+          async (request, reply) => {
+            const result = await analyticsController.getTopAnualSubgrupoExcedeOrcado(
+              request.params,
+            );
+            console.log(request.params)
+            return reply.send(success(result));
+          },
+        );
+
+      app
+        .withTypeProvider<ZodTypeProvider>()
+        .get(
+          "/financeiro/top-mensal-subgrupo-excede-orcado/:ano/:id_grupo/:mes",
+          analyticsRouteSchemaExcedeOrcadoMensalGrupo,
+          async (request, reply) => {
+            const result = await analyticsController.getTopMensalSubgrupoExcedeOrcado(
+              request.params,
+            );
+            return reply.send(success(result));
+          },
+        );
+
+        app
+          .withTypeProvider<ZodTypeProvider>()
+          .get(
+            "/financeiro/top-anual-rubrica-excede-orcado/:ano/:id_grupo/:id_subgrupo",
+            analyticsRouteSchemaExcedeOrcadoAnualSubGrupo,
+            async (request, reply) => {
+              const result =
+                await analyticsController.getTopAnualRubricaExcedeOrcado(
+                  request.params,
+                );
+              console.log(request.params);
+              return reply.send(success(result));
+            },
+          );
+
+        app
+          .withTypeProvider<ZodTypeProvider>()
+          .get(
+            "/financeiro/top-mensal-rubrica-excede-orcado/:ano/:id_grupo/:mes/:id_subgrupo",
+            analyticsRouteSchemaExcedeOrcadoMensalSubGrupo,
+            async (request, reply) => {
+              const result =
+                await analyticsController.getTopMensalRubricaExcedeOrcado(
+                  request.params,
+                );
+              return reply.send(success(result));
+            },
+          );
 }
 
 //   app.withTypeProvider<ZodTypeProvider>().get(
