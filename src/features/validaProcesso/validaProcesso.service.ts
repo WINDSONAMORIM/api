@@ -22,7 +22,8 @@ export interface ValidaProcessoSchema {
 }
 
 export class ValidaProcessoService {
-  async validaProcesso(file: Buffer): Promise<ValidaProcessoSchema> {
+  async validaProcesso(processo: string): Promise<ValidaProcessoSchema> {
+    const file = Buffer.from(processo, "base64");
     console.log("ValidaProcessoService");
     console.log("---------------------------------------");
     const zipService = new ZipService();

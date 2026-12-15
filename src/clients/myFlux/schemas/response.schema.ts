@@ -14,7 +14,7 @@ export const reponseMyfluxGetTitleSchema = z.object({
 });
 
 export const responseMyfluxEmpacotarSchema = z.object({
-  processZip: z.string(),
+  processZip: z.instanceof(Buffer),
 });
 
 export const apiResponseMyfluxLogin = responseApiSchema.extend({

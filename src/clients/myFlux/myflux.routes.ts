@@ -9,7 +9,6 @@ import {
   routeMyfluxLoginSchema,
 } from "./schemas/route.schema.js";
 import { AppError } from "../../utils/appError.js";
-import { request } from "node:http";
 import z from "zod";
 
 const service = new MyFluxService();
@@ -57,8 +56,8 @@ export default async function myFluxRouter(app: FastifyInstance) {
             throw new AppError("Token do MyFlux não encontrado", 401);
           }
 
-          const result = await controller.downloaderProcess(request.params,token);
-          return reply.send(success({ processZip: result.processoZipPdf }));
+          const result = await controller.downloaderProcessZip(request.params,token);
+          return reply.send(success({ processZip: result }));
 
         } catch (error: any) {
         

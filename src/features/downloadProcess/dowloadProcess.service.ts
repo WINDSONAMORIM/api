@@ -44,7 +44,7 @@ export class DownloadProcessService {
         eventDowloader(processo.Id,"baixando");
 
         const valida = await validaProcessoService.validaProcesso(
-          result
+          result.toString("base64")
         );
         console.log("valida: ", valida)
         eventDowloader(processo.Id, undefined, valida.validaPedido, valida.validaValor);
