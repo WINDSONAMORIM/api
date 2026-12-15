@@ -1,8 +1,10 @@
-import { prisma } from "../../../lib/prisma.js"
-import { ParamsSubGrupo } from "../../../schemas/paramsShema.js"
-import { ResponseTendenciaMensal } from "../../../schemas/responseSchema.js"
+import { prisma } from "../../../lib/prisma.js";
+import { ParamsSubGrupo } from "../../../schemas/input.schemas.js";
+import { ResponseTendenciaMensal } from "../../../schemas/response.schema.js";
 
-export const tendenciaMensalPorSubGrupo = async (params: ParamsSubGrupo): Promise<ResponseTendenciaMensal[]> => {
+export const tendenciaMensalPorSubGrupo = async (
+  params: ParamsSubGrupo,
+): Promise<ResponseTendenciaMensal[]> => {
   const response = await prisma.$queryRaw<ResponseTendenciaMensal[]>`
     WITH orcado AS (
   SELECT 
@@ -39,9 +41,9 @@ FULL OUTER JOIN realizado rea ON o.id_grupo = rea.id_grupo
 WHERE COALESCE(o.id_grupo, rea.id_grupo) = ${params.id_grupo} 
   AND COALESCE(o.id_subgrupo, rea.id_subgrupo) = ${params.id_subgrupo}
 ORDER BY mes`;
-    return response.map(item => ({
-      mes: item.mes,
-      orcado: item.orcado,
-      realizado: item.realizado,
-    }))
-}
+  return response.map((item) => ({
+    mes: item.mes,
+    orcado: item.orcado,
+    realizado: item.realizado,
+  }));
+};

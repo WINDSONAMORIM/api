@@ -1,11 +1,10 @@
 import { prisma } from "../../../lib/prisma.js";
-import { ParamsMensal } from "../../../schemas/paramsShema.js";
-import { ResponseTopExcedeOrcado } from "../../../schemas/responseSchema.js";
+import { ParamsMensal } from "../../../schemas/input.schemas.js";
+import { ResponseTopExcedeOrcado } from "../../../schemas/response.schema.js";
 
 export const topMensalExcedeOrcado = async (
   params: ParamsMensal,
 ): Promise<ResponseTopExcedeOrcado[]> => {
-  console.log(params);
   const response = await prisma.$queryRaw<ResponseTopExcedeOrcado[]>`
     WITH orcado AS (
 SELECT

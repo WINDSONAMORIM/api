@@ -3,7 +3,7 @@ import fastifyMultipart from "@fastify/multipart";
 import { ZodTypeProvider } from "fastify-type-provider-zod";
 import { DownloadProcessController } from "./dowloadProcess.controller.js";
 import { DownloadProcessService } from "./dowloadProcess.service.js";
-import { processosSchema, processSchema } from "../../clients/myFlux/myFlux.schema.js";
+import { processSchema } from "../../clients/myFlux/myFlux.schema.js";
 import { createReadStream } from "fs";
 import fs from "fs/promises";
 
@@ -16,7 +16,7 @@ export default async function downloadProcessRouter(app: FastifyInstance) {
     {
       schema: {
         description: "Rota para preencher a planilha de download dos processos",
-        tags: ["downloadProcess"],
+        tags: ["DownloadProcess"],
       },
     },
     async (request, reply) => {
@@ -33,7 +33,6 @@ export default async function downloadProcessRouter(app: FastifyInstance) {
         );
         return reply.send(result);
       } catch (error: any) {
-        // console.error("Erro na rota downloadProcess-preview:", error);
         return reply
           .status(500)
           .send({ error: "Erro ao preencher a planilha" });
@@ -47,18 +46,14 @@ export default async function downloadProcessRouter(app: FastifyInstance) {
       schema: {
         body: processSchema,
         description: "Rota para fazer download dos processos",
-        tags: ["downloadProcess"],
-        security: [{
-          bearerAuth: [],
-        }
-        ]
+        tags: ["DownloadProcess"],
       },
     },
     async (request, reply) => {
       try {
-        const authHeader = request.headers.authorization;
-
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        const authHeader = request.session.myflux?.token;
+        console.log("Auth Header:", authHeader);
+        if (!authHeader){ 
           return reply
             .status(401)
             .send({ error: "Token de autorização não fornecido ou inválido" });
@@ -66,8 +61,10 @@ export default async function downloadProcessRouter(app: FastifyInstance) {
 
         const token = authHeader.split(" ")[1];
 
-        // console.log("Paramns downloadProcess:", request.body);
-        const zipPath = await controller.downloaderProcesses(request.body, token);
+        const zipPath = await controller.downloaderProcesses(
+          request.body,
+          authHeader,
+        );
         const stream = createReadStream(zipPath)
         stream.on("close", async()=>{
           try {
@@ -95,4 +92,3 @@ export default async function downloadProcessRouter(app: FastifyInstance) {
     },
   );
 }
-

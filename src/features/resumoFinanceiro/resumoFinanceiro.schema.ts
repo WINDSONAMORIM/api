@@ -1,6 +1,17 @@
 import { z } from "zod";
-import { paramsAnualGrupoSchema, paramsAnualSchema, paramsAnualSubGrupoSchema, paramsMensalGrupoSchema, paramsMensalSchema, paramsMensalSubGrupoSchema } from "../../schemas/paramsShema.js";
-import { apiResponsePorGrupoSchema, apiResponsePorRubricaSchema, apiResponsePorSubGrupoSchema } from "../../schemas/responseSchema.js";
+import {
+  paramsAnualGrupoSchema,
+  paramsAnualSchema,
+  paramsAnualSubGrupoSchema,
+  paramsMensalGrupoSchema,
+  paramsMensalSchema,
+  paramsMensalSubGrupoSchema,
+} from "../../schemas/input.schemas.js";
+import {
+  apiResponsePorGrupoSchema,
+  apiResponsePorRubricaSchema,
+  apiResponsePorSubGrupoSchema,
+} from "../../schemas/response.schema.js";
 
 export const financeiroAnualGrupoRouteSchema = {
   schema: {
@@ -8,10 +19,10 @@ export const financeiroAnualGrupoRouteSchema = {
     description: "Rota para obter o resumo anual por grupo financeiro",
     tags: ["Financeiro"],
     response: {
-      200: apiResponsePorGrupoSchema
-    }
-  }
-}
+      200: apiResponsePorGrupoSchema,
+    },
+  },
+};
 
 export const financeiroAnualSubgrupoRoutechema = {
   schema: {
@@ -19,10 +30,10 @@ export const financeiroAnualSubgrupoRoutechema = {
     description: "Rota para obter o resumo mensal por subgrupo financeiro",
     tags: ["Financeiro"],
     response: {
-      200: apiResponsePorSubGrupoSchema
-    }
-  }
-}
+      200: apiResponsePorSubGrupoSchema,
+    },
+  },
+};
 
 export const financeiroMensalGrupoRouteSchema = {
   schema: {
@@ -30,10 +41,10 @@ export const financeiroMensalGrupoRouteSchema = {
     description: "Rota para obter o resumo mensal por grupo financeiro",
     tags: ["Financeiro"],
     response: {
-      200: apiResponsePorGrupoSchema
-    }
-  }
-}
+      200: apiResponsePorGrupoSchema,
+    },
+  },
+};
 
 export const financeiroMensalSubgrupoRouteSchema = {
   schema: {
@@ -41,10 +52,10 @@ export const financeiroMensalSubgrupoRouteSchema = {
     description: "Rota para obter o resumo mensal por subgrupo financeiro",
     tags: ["Financeiro"],
     response: {
-      200: apiResponsePorSubGrupoSchema
-    }
-  }
-}
+      200: apiResponsePorSubGrupoSchema,
+    },
+  },
+};
 
 export const financeiroAnualRubricaRouteSchema = {
   schema: {
@@ -52,10 +63,10 @@ export const financeiroAnualRubricaRouteSchema = {
     description: "Rota para obter o resumo anual por rubrica financeiro",
     tags: ["Financeiro"],
     response: {
-      200: apiResponsePorRubricaSchema
-    }
-  }
-}
+      200: apiResponsePorRubricaSchema,
+    },
+  },
+};
 
 export const financeiroMensalRubricaRouteSchema = {
   schema: {
@@ -63,10 +74,10 @@ export const financeiroMensalRubricaRouteSchema = {
     description: "Rota para obter o resumo mensal por subgrupo financeiro",
     tags: ["Financeiro"],
     response: {
-      200: apiResponsePorRubricaSchema
-    }
-  }
-}
+      200: apiResponsePorRubricaSchema,
+    },
+  },
+};
 
 export const financeiroResponseSchema = <T extends z.ZodTypeAny>(
   dataSchema: T,
@@ -84,7 +95,8 @@ export const financeiroResumoSchema = financeiroResponseSchema(
       id_grupo: z.string(),
       descricao: z.string(),
       orcado: z.number().nullable(),
-      realizado: z.number().nullable(),
+      realizadoWebsass: z.number().nullable(),
+      realizadoSicap: z.number().nullable(),
     }),
   ),
 );
@@ -104,10 +116,10 @@ export const financeiroTendenciaMensalSchema = financeiroResponseSchema(
   ),
 );
 
-export const financeiroParamsMensalSchema = z.object({
-  ano: z.coerce.number(),
-  mes: z.coerce.number().min(1).max(12)
-});
+// export const financeiroParamsMensalSchema = z.object({
+//   ano: z.coerce.number(),
+//   mes: z.coerce.number().min(1).max(12),
+// });
 
 export const financeiroParamsGrupoSchema = z.object({
   grupoId: z.coerce
@@ -118,3 +130,18 @@ export const financeiroParamsGrupoSchema = z.object({
 export const financeiroVariacaoSchema = financeiroResponseSchema(z.number());
 
 export const financeiroExecucaoSchema = financeiroResponseSchema(z.number());
+
+export const resumoAnualPorGrupoSchema = z.object({
+  id_grupo: z.string(),
+  descricao: z.string(),
+  orcado: z.number(),
+  realizadoWebsass: z.number(),
+  realizadoSicap: z.number().nullable(),
+});
+
+export const resumoAnualPorSubGrupoSchema = resumoAnualPorGrupoSchema.extend({
+  id_subgrupo: z.string()
+})
+
+export type ResumoPorGrupo = z.infer<typeof resumoAnualPorGrupoSchema>;
+export type ResumoPorSubGrupo = z.infer<typeof resumoAnualPorSubGrupoSchema>;

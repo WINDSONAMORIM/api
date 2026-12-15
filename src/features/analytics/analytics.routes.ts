@@ -7,6 +7,7 @@ import { analyticsController } from "./analytics.container.js";
 import { analyticsRouteSchemaExcedeOrcadoAnual, analyticsRouteSchemaExcedeOrcadoAnualGrupo, analyticsRouteSchemaExcedeOrcadoAnualSubGrupo, analyticsRouteSchemaExcedeOrcadoMensal, analyticsRouteSchemaExcedeOrcadoMensalGrupo, analyticsRouteSchemaExcedeOrcadoMensalSubGrupo } from "./analytics.schema.js";
 import { request } from "node:http";
 
+
 export default async function analyticsRouter(app: FastifyInstance) {
     app.withTypeProvider<ZodTypeProvider>().get(
         "/financeiro/top-anual-excede-orcado/:ano",
@@ -38,7 +39,6 @@ export default async function analyticsRouter(app: FastifyInstance) {
             const result = await analyticsController.getTopAnualSubgrupoExcedeOrcado(
               request.params,
             );
-            console.log(request.params)
             return reply.send(success(result));
           },
         );
@@ -46,12 +46,13 @@ export default async function analyticsRouter(app: FastifyInstance) {
       app
         .withTypeProvider<ZodTypeProvider>()
         .get(
-          "/financeiro/top-mensal-subgrupo-excede-orcado/:ano/:id_grupo/:mes",
+          "/financeiro/top-mensal-subgrupo-excede-orcado/:ano/:mes/:id_grupo",
           analyticsRouteSchemaExcedeOrcadoMensalGrupo,
           async (request, reply) => {
-            const result = await analyticsController.getTopMensalSubgrupoExcedeOrcado(
-              request.params,
-            );
+            const result =
+              await analyticsController.getTopMensalSubgrupoExcedeOrcado(
+                request.params,
+              );
             return reply.send(success(result));
           },
         );
@@ -66,7 +67,6 @@ export default async function analyticsRouter(app: FastifyInstance) {
                 await analyticsController.getTopAnualRubricaExcedeOrcado(
                   request.params,
                 );
-              console.log(request.params);
               return reply.send(success(result));
             },
           );

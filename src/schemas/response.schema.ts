@@ -1,5 +1,36 @@
 import z from "zod";
 
+export const responseApiSchema = z.object({
+  statusCode: z.number(),
+  success: z.boolean(),
+  message: z.string(),
+});
+
+export const responseErrorSchema = responseApiSchema.extend({
+  success: z.literal(false),
+  data: z.null(),
+});
+
+export const validationIssueSchema = z.object({
+  path: z.string(),
+  message: z.string(),
+  code: z.string(),
+});
+
+export const responseValidationErrorSchema = responseApiSchema.extend({
+  statusCode: z.literal(400),
+  success: z.literal(false),
+  data: z.array(validationIssueSchema),
+});
+
+export const responseBadRequestSchema = z.union([
+  responseValidationErrorSchema,
+  responseErrorSchema.extend({
+    statusCode: z.literal(400),
+  }),
+]);
+
+//Arrumar exportar para seus respectivos arquivos de response
 export const responseTotalSchema = z.object({
   total: z.coerce.number(),
 });
@@ -8,24 +39,16 @@ export const responsePorGrupoSchema = z.object({
   id_grupo: z.string(),
   descricao: z.string(),
   orcado: z.coerce.number(),
-  realizado: z.coerce.number(),
+  realizadoWebsass: z.coerce.number(),
+  realizadoSicap: z.coerce.number(),
 });
 
-export const responsePorSubGrupoSchema = z.object({
-  id_grupo: z.string(),
+export const responsePorSubGrupoSchema = responsePorGrupoSchema.extend({
   id_subgrupo: z.string(),
-  descricao: z.string(),
-  orcado: z.coerce.number(),
-  realizado: z.coerce.number(),
 });
 
-export const responsePorRubricaSchema = z.object({
+export const responsePorRubricaSchema = responsePorSubGrupoSchema.extend({
   id_rubrica: z.string(),
-  id_subgrupo: z.string(),
-  id_grupo: z.string(),
-  descricao: z.string(),
-  orcado: z.coerce.number(),
-  realizado: z.coerce.number(),
 });
 
 export const responseTendenciaMensalSchema = z.object({

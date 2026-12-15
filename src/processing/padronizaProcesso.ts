@@ -7,7 +7,7 @@ import { PdfService } from "../shared/pdf/pdf.service.js";
 export const padronizaProcesso = async (
   sequencia: string,
   titulo: string,
-  processoZipPdf: string,
+  file: Buffer,
   id: string
 ): Promise<string> => {
   const pasta = `${sequencia}_${titulo}`;
@@ -23,7 +23,7 @@ export const padronizaProcesso = async (
 
   const zipService = new ZipService();
   const pdfService = new PdfService();
-  const outputDir = await zipService.extractZip({ processoZipPdf });
+  const outputDir = await zipService.extractZip(file);
 
   const itens = await fs.readdir(outputDir, { withFileTypes: true });
 

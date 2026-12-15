@@ -1,5 +1,12 @@
 import { pool } from "../../lib/db.js";
-import { ParamsAnual, ParamsAnualGrupo, ParamsAnualSubGrupo, ParamsMensal, ParamsMensalGrupo, ParamsMensalSubGrupo } from "../../schemas/paramsShema.js";
+import {
+  ParamsAnual,
+  ParamsAnualGrupo,
+  ParamsAnualSubGrupo,
+  ParamsMensal,
+  ParamsMensalGrupo,
+  ParamsMensalSubGrupo,
+} from "../../schemas/input.schemas.js";
 import { topAnualExcedeOrcado } from "./queries/getTopAnualExcedeOrcado.js";
 import { topAnualRubricaExecedeOrcado } from "./queries/getTopAnualRubricaExecedeOrcado.js";
 import { topAnualSubgrupoExcedeOrcado } from "./queries/getTopAnualSubgrupoExcedeOrcado.js";

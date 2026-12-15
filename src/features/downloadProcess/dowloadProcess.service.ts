@@ -8,8 +8,8 @@ import { ZipService } from "../../shared/zip/zip.service.js";
 import { ValidaProcessoSchema, ValidaProcessoService } from "../validaProcesso/validaProcesso.service.js";
 import { Processo, Table } from "./dowloadProcess.types.js";
 
-const service = new MyFluxService();
-const controller = new MyfluxController(service);
+const myFluxService = new MyFluxService();
+const myfluxController = new MyfluxController(myFluxService);
 interface dowloaderProcessResponse {
   data: Buffer;
   validaProcesso: ValidaProcessoSchema[];
@@ -34,27 +34,25 @@ export class DownloadProcessService {
       try {
         eventDowloader(processo.Id, "pendente");
         
-        const result = await controller.downloaderProcess(
-          Number(processo.Id),
-          token,
-        );
-        const title = await controller.getTitle(
-          { id: Number(processo.Id) },
+        const result = await myfluxController.downloaderProcessZip({id: processo.Id}, token);
+        
+        const title = await myfluxController.getTitle(
+          { id: processo.Id },
           token,
         );
 
         eventDowloader(processo.Id,"baixando");
 
         const valida = await validaProcessoService.validaProcesso(
-          result.processoZipPdf,
+          result
         );
         console.log("valida: ", valida)
         eventDowloader(processo.Id, undefined, valida.validaPedido, valida.validaValor);
 
         const padrao = await padronizaProcesso(
           processo.Seq,
-          title.titulo,
-          result.processoZipPdf,
+          title.title,
+          result,
           processo.Id,
         );
 

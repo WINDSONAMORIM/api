@@ -1,35 +1,18 @@
 import { stringParse } from "../../shared/string/string.service.js";
 import { AppError } from "../../utils/appError.js";
-import { ParammsLogin, ParamsGetTitle } from "./myFlux.schema.js";
-
-interface LoginResponse {
-  token: string;
-}
-
-interface TitleResposnse{
-  titulo: string;
-}
-
-interface DownloaderProcessResponse{ 
-  processoZipPdf: string;
-}
-
-// export class MyFluxRepository {
+import {externalMyfluxGetTitle, ParamsLoginMyflux,ParamsProcessIdMyflux, responseMyfluxGetTitle, responseMyfluxLogin} from "./schemas/index.js";
 export class MyFluxService {
   private baseUrl: string;
 
   constructor() {
     const baseUrl = process.env.BASE_URL_MYFLUX;
-
     if (!baseUrl) {
       throw new Error("BASE_URL environment variable is not set");
     }
-
     this.baseUrl = baseUrl;
   }
 
-  async login(credentials: ParammsLogin): Promise<LoginResponse> {
-    // console.log(credentials);
+  async login(credentials: ParamsLoginMyflux): Promise<responseMyfluxLogin> {
     try {
       const response = await fetch(`${this.baseUrl}/login`, {
         method: "POST",
@@ -40,20 +23,19 @@ export class MyFluxService {
       });
 
       if (!response.ok) {
-        throw new AppError("Erro ao realizar login", 401);
+        throw new AppError("Erro ao realizar login", response.status);
       }
 
       const token = await response.text();
 
       return { token };
     } catch (error) {
-      // console.error(error);
+      console.error(error);
       throw error;
     }
   }
 
-  async getTitle(processId: ParamsGetTitle, token: string): Promise<TitleResposnse> {
-    // console.log(processId.id);
+  async getTitle( processId: ParamsProcessIdMyflux, token: string): Promise<responseMyfluxGetTitle> {
     try {
       const response = await fetch(
         `${this.baseUrl}/processos/${processId.id}`,
@@ -70,33 +52,22 @@ export class MyFluxService {
       if (!response.ok) {
         throw new Error(`Erro ao buscar processo: ${response}`);
       }
-
-      const data: TitleResposnse = await response.json();
+      
+      const data = externalMyfluxGetTitle.parse(await response.json());
 
       if (!data) {
         throw new Error("Title not found");
       }
 
-      // console.log(`Process: ${processId.id} Data: ${data.titulo}`);
-
-      // const fullTitle = data.titulo.replaceAll("/","");
-      // const partes = fullTitle.split("_");
-      // const titulo = `${partes[0]}_${partes[1]}`;
-      const titulo = stringParse(data.titulo);
-      return { titulo };
+      return  {title: stringParse(data.titulo)} ;
     } catch (error) {
-      // console.error("Erro em getTitle:", error);
       throw error;
     }
   }
 
-  async downloaderProcess(
-    data: number,
-    token: string,
-  ): Promise<DownloaderProcessResponse> {
-    try {
+  async downloaderProcessZip( data: ParamsProcessIdMyflux, token: string ): Promise<Buffer> {
       const response = await fetch(
-        `${this.baseUrl}/processos/${data}/empacotar`,
+        `${this.baseUrl}/processos/${data.id}/empacotar`,
         {
           method: "GET",
           headers: {
@@ -106,18 +77,16 @@ export class MyFluxService {
           },
         },
       );
-
+      console.log("Response:", response);
       if (!response.ok) {
-        throw new Error(`Erro ao buscar processo: ${response}`);
+        throw new AppError(`Erro ao baixar processo: ${data.id}`, response.status);
       }
 
-      const result : DownloaderProcessResponse = await response.json();
-      // console.log(`result downloaderProcess: ${typeof result}`);
+      const file = Buffer.from(await response.arrayBuffer());
+      if (!file || file.length === 0) {
+        throw new AppError(`Erro ao baixar processo: ${data.id}. Arquivo vazio.`, 502);
+      }
 
-      return result;
-    } catch (error) {
-      // console.error("Erro em downloaderProcess:", error);
-      throw error;
-    }
+      return file;
   }
-}  
+}

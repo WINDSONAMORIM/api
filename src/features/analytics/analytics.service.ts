@@ -1,4 +1,11 @@
-import { ParamsAnual, ParamsAnualGrupo, ParamsAnualSubGrupo, ParamsMensal, ParamsMensalGrupo, ParamsMensalSubGrupo } from "../../schemas/paramsShema.js";
+import {
+  ParamsAnual,
+  ParamsAnualGrupo,
+  ParamsAnualSubGrupo,
+  ParamsMensal,
+  ParamsMensalGrupo,
+  ParamsMensalSubGrupo,
+} from "../../schemas/input.schemas.js";
 import { AppError } from "../../utils/appError.js";
 import { AnalyticsRepository } from "./analytics.repository.js";
 
@@ -22,7 +29,6 @@ export class AnalyticsService {
   }
 
   async getTopAnualSubgrupoExcedeOrcado(params: ParamsAnualGrupo) {
-    console.log("service");
     const result = await this.repository.getTopAnualSubrupoExcedeOrcado(params);
     if (!result || result.length === 0) {
       throw new AppError("Nenhum Ranking anual encontrado por grupo");
@@ -40,7 +46,6 @@ export class AnalyticsService {
   }
 
   async getTopAnualRubricaExcedeOrcado(params: ParamsAnualSubGrupo) {
-    console.log("service");
     const result = await this.repository.getTopAnualRubricaExcedeOrcado(params);
     if (!result || result.length === 0) {
       throw new AppError("Nenhum Ranking anual encontrado por grupo");

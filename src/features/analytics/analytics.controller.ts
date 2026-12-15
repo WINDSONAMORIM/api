@@ -1,4 +1,11 @@
-import { ParamsAnual, ParamsAnualGrupo, ParamsAnualSubGrupo, ParamsMensal, ParamsMensalGrupo, ParamsMensalSubGrupo } from "../../schemas/paramsShema.js";
+import {
+  ParamsAnual,
+  ParamsAnualGrupo,
+  ParamsAnualSubGrupo,
+  ParamsMensal,
+  ParamsMensalGrupo,
+  ParamsMensalSubGrupo,
+} from "../../schemas/input.schemas.js";
 import { AnalyticsService } from "./analytics.service.js";
 
 export class AnalyticsController {
@@ -15,18 +22,23 @@ export class AnalyticsController {
   }
 
   async getTopAnualSubgrupoExcedeOrcado(params: ParamsAnualGrupo) {
-    console.log("Controller");
+
     const result = await this.service.getTopAnualSubgrupoExcedeOrcado(params);
     return result;
   }
 
   async getTopMensalSubgrupoExcedeOrcado(params: ParamsMensalGrupo) {
-    const result = await this.service.getTopMensalSubgrupoExcedeOrcado(params);
-    return result;
+    try {
+      const result =
+        await this.service.getTopMensalSubgrupoExcedeOrcado(params);
+      return result;
+    } catch (error) {
+      console.error(error);
+      throw error;
+    }
   }
 
   async getTopAnualRubricaExcedeOrcado(params: ParamsAnualSubGrupo) {
-    console.log("Controller");
     const result = await this.service.getTopAnualRubricaExcedeOrcado(params);
     return result;
   }

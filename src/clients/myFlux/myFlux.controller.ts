@@ -1,26 +1,22 @@
-
-import { ParammsLogin, ParamsGetTitle } from "./myFlux.schema.js";
+import { ParamsLoginMyflux, ParamsProcessIdMyflux } from "./schemas/input.schema.js";
 import { MyFluxService } from "./myFlux.service.js";
-
-
 
 export class MyfluxController {
   constructor(private service: MyFluxService) {}
 
-  async login(params: ParammsLogin) {
+  async login(params: ParamsLoginMyflux) {
     const result = await this.service.login(params);
     return result;
   }
 
-  async getTitle(processo: ParamsGetTitle, token: string) {
+  async getTitle(processo: ParamsProcessIdMyflux, token: string) {
+    console.log("Process ID Controller:", processo.id);
     const result = await this.service.getTitle(processo, token);
-    // console.log("Controller: " + result);
     return result;
   }
 
-   async downloaderProcess(processo: number, token: string) {
-    const result = await this.service.downloaderProcess(processo, token);
-    // console.log(`controller empacotar ${JSON.stringify(result, null, 2)}`)
+  async downloaderProcessZip(processo: ParamsProcessIdMyflux, token: string) {
+    const result = await this.service.downloaderProcessZip(processo, token);
     return result;
   }
 }

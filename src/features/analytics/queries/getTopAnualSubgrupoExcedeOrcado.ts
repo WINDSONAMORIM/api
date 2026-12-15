@@ -1,11 +1,14 @@
 import { prisma } from "../../../lib/prisma.js";
-import { ParamsAnualGrupo, paramsAnualGrupoSchema } from "../../../schemas/paramsShema.js";
-import { ResponseTopExcedeOrcado } from "../../../schemas/responseSchema.js";
+import {
+  ParamsAnualGrupo,
+  paramsAnualGrupoSchema,
+} from "../../../schemas/input.schemas.js";
+import { ResponseTopExcedeOrcado } from "../../../schemas/response.schema.js";
 
 export const topAnualSubgrupoExcedeOrcado = async (
-    params: ParamsAnualGrupo
-):Promise<ResponseTopExcedeOrcado[]> => {
-    const response = await prisma.$queryRaw<ResponseTopExcedeOrcado[]>`
+  params: ParamsAnualGrupo,
+): Promise<ResponseTopExcedeOrcado[]> => {
+  const response = await prisma.$queryRaw<ResponseTopExcedeOrcado[]>`
         WITH orcado AS (
     SELECT
         sg.id_subgrupo,
@@ -61,14 +64,13 @@ JOIN subgrupo sg
     ON sg.id_subgrupo = r.id_subgrupo
 ORDER BY diferenca DESC
 LIMIT 5;`;
-console.log("query: ",response)
-return response.map((item) => ({
-  id_grupo: item.id_grupo,
-  id_subgrupo: item.id_subgrupo,
-  descricao: item.descricao,
-  orcado: item.orcado,
-  realizado: item.realizado,
-  diferenca: item.diferenca,
-  perc: item.perc,
-}));
-}
+  return response.map((item) => ({
+    id_grupo: item.id_grupo,
+    id_subgrupo: item.id_subgrupo,
+    descricao: item.descricao,
+    orcado: item.orcado,
+    realizado: item.realizado,
+    diferenca: item.diferenca,
+    perc: item.perc,
+  }));
+};

@@ -22,11 +22,11 @@ export interface ValidaProcessoSchema {
 }
 
 export class ValidaProcessoService {
-  async validaProcesso(processoZipPdf: string): Promise<ValidaProcessoSchema> {
+  async validaProcesso(file: Buffer): Promise<ValidaProcessoSchema> {
     console.log("ValidaProcessoService");
     console.log("---------------------------------------");
     const zipService = new ZipService();
-    const outputDir = await zipService.extractZip({ processoZipPdf });
+    const outputDir = await zipService.extractZip(file);
     const temXml = await verifiArchives(outputDir);
 
     if (temXml) {

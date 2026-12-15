@@ -2,8 +2,11 @@ import z from "zod";
 import {
   paramsAnualSchema,
   paramsMensalSchema,
-} from "../../schemas/paramsShema.js";
-import { apiResposneTotalSchema } from "../../schemas/responseSchema.js";
+} from "../../schemas/input.schemas.js";
+import {
+  apiResposneTotalSchema,
+  responseApiSchema,
+} from "../../schemas/response.schema.js";
 
 export const realizadoAnualRouteSchema = {
   schema: {
@@ -27,6 +30,26 @@ export const realizadoMensalRouteSchema = {
   },
 };
 
+export const responseHistoryGrupoSchema = z.object({
+  grupo: z.string(),
+  mes: z.number(),
+  total: z.number(),
+});
+
+export const apiResponseHistoryGrupo = responseApiSchema.extend({
+  data: z.array(responseHistoryGrupoSchema),
+});
+
+export const historyGrupoRouteSchema = {
+  schema: {
+    description: "Retorna o valor historico dos grupos",
+    tags: ["realizado"],
+    response: {
+      200: apiResponseHistoryGrupo,
+    },
+  },
+};
+
 export const realizadoSchema = z.object({
   cnpj: z.string(),
   id_rubrica: z.string(),
@@ -37,4 +60,25 @@ export const realizadoSchema = z.object({
   id_data: z.number(),
 });
 
-export type realizadoSchemaTable =  z.infer< typeof realizadoSchema>
+export const realizadoGrupoSchema = z.object({
+  id_grupo: z.string(),
+  realizado: z.number(),
+  descricao: z.string(),
+});
+
+export const realizadoSubGrupoSchema = realizadoGrupoSchema.extend({
+  id_subgrupo: z.string(),
+});
+
+export const realizadoRubricaSchema = realizadoSubGrupoSchema.extend({
+  id_rubrica: z.string(),
+});
+
+
+export type RealizadoPorGrupo = z.infer<typeof realizadoGrupoSchema>;
+export type RealizadoPorSubGrupo = z.infer<typeof realizadoSubGrupoSchema>;
+export type RealizadoPorRubrica = z.infer<typeof realizadoRubricaSchema>;
+
+export type realizadoSchemaTable = z.infer<typeof realizadoSchema>;
+
+export type HistoryPorGrupo = z.infer<typeof responseHistoryGrupoSchema>;

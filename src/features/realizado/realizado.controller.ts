@@ -1,16 +1,21 @@
-import { ParamsAnual, ParamsMensal } from "../../schemas/paramsShema.js";
+import { ParamsAnual, ParamsMensal } from "../../schemas/input.schemas.js";
 import { RealizadoService } from "./realizado.service.js";
 
 export class RealizadoController {
-    constructor(private service: RealizadoService) {}
+  constructor(private service: RealizadoService) {}
 
-    async getTotalRealizado(params: ParamsAnual) { 
-        const result = await this.service.getTotalRealizado(params);
-        return result;
-    }
+  async getTotalRealizadoAnual(params: ParamsAnual) {
+    const result = await this.service.getTotalRealizadoAnual(params);
+    return result;
+  }
 
-    async getRealizadoMensal(params: ParamsMensal) {
-        const result = await this.service.getRealizadoMensal(params)
-        return result;
-    }
+  async getTotalRealizadoMensal(params: ParamsMensal) {
+    const result = await this.service.getTotalRealizadoMensal(params);
+    return result;
+  }
+
+  async getHistoryGrupo(){
+    const result = await this.service.getHistoryGrupo();
+    return result;
+  }
 }

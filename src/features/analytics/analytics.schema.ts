@@ -5,8 +5,8 @@ import {
   paramsMensalGrupoSchema,
   paramsMensalSchema,
   paramsMensalSubGrupoSchema,
-} from "../../schemas/paramsShema.js";
-import { apiResponseTopExcedeOrcadoSchema } from "../../schemas/responseSchema.js";
+} from "../../schemas/input.schemas.js";
+import { apiResponseTopExcedeOrcadoSchema } from "../../schemas/response.schema.js";
 
 export const analyticsRouteSchemaExcedeOrcadoAnual = {
   schema: {

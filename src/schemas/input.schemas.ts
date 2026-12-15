@@ -1,12 +1,16 @@
 import z from "zod";
 
 export const paramsAnualSchema = z.object({
-  ano: z.coerce.number(),
+  ano: z.coerce.number().int().min(2000),
 });
 
 export const paramsMensalSchema = paramsAnualSchema.extend({
-    mes: z.coerce.number(),
-  });
+  mes: z.coerce
+    .number()
+    .int()
+    .min(1, "O Mês precisa ser numeros entre 1 e 12")
+    .max(12, "O Mês precisa ser numeros entre 1 e 12"),
+});
 
 export const paramsGrupoSchema = z.object({
   id_grupo: z.string()

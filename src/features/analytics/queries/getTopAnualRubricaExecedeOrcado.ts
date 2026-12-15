@@ -1,6 +1,6 @@
 import { prisma } from "../../../lib/prisma.js";
-import { ParamsAnualSubGrupo } from "../../../schemas/paramsShema.js";
-import { ResponseTopExcedeOrcado } from "../../../schemas/responseSchema.js";
+import { ParamsAnualSubGrupo } from "../../../schemas/input.schemas.js";
+import { ResponseTopExcedeOrcado } from "../../../schemas/response.schema.js";
 
 export const topAnualRubricaExecedeOrcado = async (
   params: ParamsAnualSubGrupo,
